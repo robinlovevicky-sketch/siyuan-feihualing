@@ -92,6 +92,37 @@ dialog p{text-align:left;margin-bottom:10px}dialog .list{max-height:48svh}dialog
 dialog .list{max-height:42svh}
 @media(max-height:760px){.words{margin:8px auto 12px;max-width:290px;gap:6px 12px}.words button{max-width:44px;font-size:22px}.players{margin:9px auto}.banner{min-height:30svh}.lobby{padding:15px 20px}.banner h1{width:min(48vw,23svh)}}
 @media(max-height:620px){.lobby .words{margin:6px auto 8px;max-width:260px}.words button{max-width:40px;font-size:20px}.banner{min-height:26svh;padding-top:6px}.banner h1{width:22svh}.players{margin:7px auto}.lobby .primary{min-height:44px}.lobby{padding:12px 16px}.players input{padding:7px 0}.lobby .small{font-size:13px}}
+
+.modebar{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;background:#e9eee4;border:1px solid #d5dacb;border-radius:12px;margin:0 auto 10px}
+.modebar button{font:600 clamp(15px,4.2vw,18px) var(--kai);border-radius:9px;min-height:42px}
+.modebar [aria-pressed=true]{background:#155453;color:white;box-shadow:0 2px 6px #163c3620}
+.helpver{min-height:29px;font-size:13px;color:var(--mute);margin:4px 0 -7px}
+.micro.waiting{background:#92622c;box-shadow:0 0 0 5px #f4e3bf}
+.voicebuttons{display:flex;justify-content:center;gap:22px}
+.voicebuttons button{min-height:36px;font-size:14px}
+#micText{font-weight:600}
+#msg{overflow-wrap:anywhere;line-height:1.45}
+.single .badge{margin:8px auto}
+#spaces,#tiles{display:grid;gap:6px;margin:16px auto;grid-template-columns:repeat(5,1fr)}
+#spaces{display:flex;justify-content:center;gap:4px}
+#spaces button,#tiles button{font:600 24px var(--kai);border-radius:6px;min-height:46px;color:#153e3d}
+#spaces button{width:min(13%,48px);background:#e2eee5;border-bottom:2px solid #528880}
+#tiles button{background:#f8eed5;box-shadow:0 2px 0 #cab68c;border:1px solid #dacbac}
+#tiles button:disabled{opacity:.25;box-shadow:none}
+#check{margin-top:8px}
+.single h3{margin:12px 0 4px}
+.lobby .players{margin:10px auto 13px}.lobby .words{margin:10px auto 14px}
+.banner{min-height:30svh;padding-top:2svh}
+.banner h1{width:min(46vw,23svh,224px)}
+@media(max-height:740px){.banner{min-height:24svh;padding-top:5px}.banner h1{width:20svh}.lobby .words{margin:7px auto 9px}.modebar{margin-bottom:5px}.lobby .players{margin:7px auto}.game .prior{margin:7px auto 14px}.game .controls{margin-top:1px}.game #line{margin:3px auto}.game .voicebuttons button{min-height:34px}}
+@media(max-height:620px){.banner h1{width:17svh}.banner{min-height:19svh}.lobby .small{display:none}.lobby .label{font-size:15px}.modebar button{min-height:35px;font-size:15px}.game .micro{width:48px;height:48px}.game .prior{margin:3px auto 12px}.game #micText{margin-top:7px}.game .scores{margin:1px auto}.game #msg{margin:3px auto}.game .voicebuttons button{min-height:30px}.single .badge{width:46px;font-size:26px}}
+ 
+#micText{line-height:1.55}.modebar button{font-family:inherit;font-weight:600;font-size:clamp(14px,4vw,16px)}
+.helpver{min-height:36px;margin-bottom:-9px}
+.game .primary,.game .secondary{letter-spacing:.04em}
+#msg{min-height:0}
+#spaces button:disabled{opacity:.74}
+@media(max-height:700px){.lobby{padding-bottom:12px}.lobby .players{margin:6px auto}.lobby .words{margin-bottom:8px}.lobby .small{font-size:13px}.helpver{min-height:32px}}
 </style>
 </head>
 <body>
@@ -466,33 +497,33 @@ let key='春',rows=[],turn=0,deck=[],voice=null,active=false;
 function nav(playing=false){return '<nav><div class="brand">'+(playing?'<img alt="飞花令" src="'+logoURL+'">':'')+'思远的飞花令</div><div class="row">'+(playing?'<button class="navbtn" onclick="leave()">退出</button>':'<button class="navbtn" onclick="library()">'+book+'诗库</button>')+'<button class="navbtn" onclick="rules()">'+ask+'玩法</button></div></nav>'}
 function words(selected,act){return '<div class="words">'+keys.map((k,i)=>'<button aria-pressed="'+(selected===k)+'" class="'+(selected===k?'on':'')+'" onclick="'+act+'('+i+')">'+k+'</button>').join('')+'</div>'}
 function selectKey(i){key=keys[i];document.querySelectorAll('main .words button').forEach((btn,j)=>{btn.classList.toggle('on',i===j);btn.setAttribute('aria-pressed',String(i===j))})}
-function home(){
+function renderLobby(){
 cancelVoice();active=false;
 main.innerHTML=nav()+'<div class="banner"><h1><img alt="飞花令" src="'+logoURL+'"></h1></div><section class="paper lobby"><h2>双人对吟</h2><p class="small">共用一部手机，轮流说出带令字的诗句</p><div class="players">'+names.map((n,i)=>'<label>'+['先手','后手'][i]+'<input autocomplete="off" maxlength="6" aria-label="'+['先手昵称','后手昵称'][i]+'" value="'+esc(n)+'" onfocus="this.select()" placeholder="'+['思远','老爸'][i]+'"></label>').join('<span>对</span>')+'</div><div class="label">选取令字</div>'+words(key,'selectKey')+'<div id="warning" role="alert"></div><button class="primary" onclick="begin()">'+micIcon+' 开始对吟</button></section>';
 scrollTo(0,0)}
 function modal(title,body){cancelVoice();dialog.innerHTML='<div class="spread"><h2 id="dtitle">'+title+'</h2><button class="close" aria-label="关闭" onclick="dialog.close()">×</button></div>'+body;if(!dialog.open)dialog.showModal()}
-function rules(){modal('对吟玩法','<h3>一字为令</h3><p>两人选同一个令字，先手起句。说出含令字的一句诗或一联，令字位置不限。一联记一分，其中含令字的分句都算用过。</p><h3>一人一句</h3><p>点麦克风，用普通话吟诗。停顿后核对文字，有误可点输入框改字或重新说。提交后，已收录的诗句自动判定。未收录的句子由对方确认。</p><p>双方轮流作答，不限时。接不上时可认输，对方获胜。诗库用尽则平局。</p><h3>语音与隐私</h3><p class="small">请在支持语音识别的浏览器中打开 HTTPS 页面，允许使用麦克风。识别可能需要联网，由浏览器或系统服务处理语音。游戏不保存录音。若无法使用，请点输入框，用键盘听写或打字。</p>')}
+function duelRules(){modal('对吟玩法','<h3>一字为令</h3><p>两人选同一个令字，先手起句。说出含令字的一句诗或一联，令字位置不限。一联记一分，其中含令字的分句都算用过。</p><h3>一人一句</h3><p>点麦克风，用普通话吟诗。停顿后核对文字，有误可点输入框改字或重新说。提交后，已收录的诗句自动判定。未收录的句子由对方确认。</p><p>双方轮流作答，不限时。接不上时可认输，对方获胜。诗库用尽则平局。</p><h3>语音与隐私</h3><p class="small">请在支持语音识别的浏览器中打开 HTTPS 页面，允许使用麦克风。识别可能需要联网，由浏览器或系统服务处理语音。游戏不保存录音。若无法使用，请点输入框，用键盘听写或打字。</p>')}
 function mark(v,k=key){return esc(v).split(k).join('<mark>'+k+'</mark>')}
 function library(i=keys.indexOf(key)){let k=keys[i],a=pool(k);modal('诗库选读',words(k,'library')+'<div class="small">含「'+k+'」的诗句 · '+a.length+' 句</div><div class="list">'+a.map(p=>'<div class="entry"><div class="verse">'+mark(p.v,k)+'</div><div class="small">'+p.source+'</div></div>').join('')+'</div>')}
 function confirmAction(title,body,ok,fn){
 modal(title,body+'<div class="row controls"><button class="secondary" onclick="dialog.close()">返回</button><button id="yes" class="primary">'+ok+'</button></div>');
 $('#yes').onclick=()=>{dialog.close();fn()}}
 function leave(){confirmAction('退出本局？','<p>本局记录将清空。</p>','退出本局',home)}
-function begin(){
+function beginDuel(){
 const values=[...document.querySelectorAll('.players input')].map((e,i)=>e.value.trim()||['思远','老爸'][i]);
 if(values[0]===values[1]){$('#warning').textContent='请给两位玩家取不同的昵称';return}
 names.splice(0,2,...values);start()}
-function start(){rows=[];turn=0;deck=pool(key);active=true;nextTurn()}
+function duelStart(){rows=[];turn=0;deck=pool(key);active=true;nextTurn()}
 const used=v=>rows.some(p=>p.parts.includes(v));
 function score(){return '<div class="scores">'+[0,1].map(i=>'<div class="'+(active&&turn===i?'current':'')+'">'+nameOf(i)+' <b>'+rows.filter(p=>p.who===i).length+'</b></div>').join('<div class="badge">'+key+'</div>')+'</div>'}
 const speechAPI=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 const canSpeak=()=>!!speechAPI()&&window.isSecureContext!==false;
-function nextTurn(){
+function duelTurn(){
 cancelVoice();
 if(!deck.some(p=>!used(p.v)))return finish('诗库已尽，平局');
 let prev=rows.at(-1);
 main.innerHTML=nav(true)+'<section class="paper game"><div class="label">双人对吟 · 第 '+(rows.length+1)+' 手</div>'+score()+'<h2>轮到'+nameOf(turn)+'</h2><div class="prior">'+(prev?'<div class="verse">'+mark(prev.v)+'</div><div class="small">'+prev.source+'</div>':'请吟一句带「'+key+'」的诗')+'</div><button class="micro" id="mic" aria-pressed="false" onclick="toggleSpeech()">'+micIcon+'</button><div id="micText">点击说话</div><form onsubmit="judge(event)"><input id="line" aria-label="诗句" placeholder="语音结果可在此修改" enterkeyhint="done" maxlength="48" autocomplete="off"><div class="info" id="msg" role="status"></div><div id="choices"></div><button class="primary" id="send" disabled>确认诗句</button></form><div class="spread controls"><button class="link" onclick="review()">已吟 '+rows.length+' 句</button><button class="link" onclick="giveUp()">我认输</button></div></section>';
-$('#line').oninput=()=>{statusText('');suggestions()};voiceUI();scrollTo(0,0)}
+scrollTo(0,0)}
 function allRows(){return '<div class="list">'+(rows.slice().reverse().map(p=>'<div class="entry"><div class="verse">'+mark(p.v)+'</div><div class="small">'+nameOf(p.who)+' · '+p.source+'</div></div>').join('')||'尚未作答')+'</div>'}
 function review(){modal('本局诗笺',allRows())}
 function giveUp(){confirmAction('确认认输？','<p>'+nameOf(turn)+'认输后，'+nameOf(1-turn)+'获胜。</p>','认输',()=>finish(nameOf(1-turn)+'获胜'))}
@@ -510,7 +541,7 @@ if(v.length>=5)for(let p of deck)for(let s of [p.v,clean(p.pair)]){
 if(v.length===s.length&&[...v].filter((c,i)=>s[i]!==c).length===1)choices.add(s)}
 for(let s of [...choices].slice(0,2)){
 let b=document.createElement('button');b.type='button';b.textContent='改为「'+s+'」';b.onclick=()=>{val.value=s;statusText('请核对后确认');suggestions()};box.append(b)}}
-function judge(event){
+function duelJudge(event){
 event.preventDefault();if(voice||!active||dialog.open)return;
 let v=clean($('#line').value);
 if(!/^[\u3400-\u9fff]{3,30}$/u.test(v))return statusText('请用汉字输入一句诗或一联');
@@ -523,48 +554,237 @@ let entry={v:full?p.pair:v,source:p?p.source:'对方确认',parts,who:turn};
 function accept(){if(turn!==entry.who||!active)return;rows.push(entry);turn=1-turn;nextTurn()}
 if(p)return accept();
 confirmAction('请'+nameOf(1-turn)+'确认','<p>诗库没有收录这句，是否认可？</p><div class="verse">'+mark(v)+'</div>','认可',accept)}
+let mode='duel',page=0,questions=[],picks=[],tiles=[],answers=[],given=false,solved=false,soloHint=null;
+const buttons=[['puzzle','拾字成诗'],['solo','自由飞花'],['duel','双人对吟']];
+const one=(title,body)=>{main.innerHTML=nav(true)+'<section class="paper game single"><div class="label">'+title+'</div>'+body+'</section>';scrollTo(0,0)};
+const badge=()=>'<div class="badge">'+key+'</div>';
+const shuffle=list=>{let a=list.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function setMode(m){
+ mode=m;
+ const duel=m==='duel';
+ $('.players').hidden=!duel;
+ $('.players').style.display=duel?'':'none';
+ $('.lobby h2').hidden=true;
+ $('.lobby .small').textContent=duel?'共用一部手机，轮流说出带令字的诗句':m==='solo'?'用语音或文字，连答五句不重复的诗':'按顺序点字拼诗，每局五题，每题两个干扰字';
+ $('#warning').textContent='';
+ $('.lobby .primary').innerHTML=duel?micIcon+' 开始对吟':m==='solo'?micIcon+' 开始飞花':'开始拼诗';
+ for(const [id] of buttons){let btn=$('#mode-'+id);btn.setAttribute('aria-pressed',String(m===id))}
+}
+function home(){
+ renderLobby();
+ const el=document.createElement('div');el.className='modebar';
+ for(let [id,label] of buttons){let b=document.createElement('button');b.textContent=label;b.id='mode-'+id;b.onclick=()=>setMode(id);el.append(b)}
+ $('.lobby').prepend(el);
+ let help=document.createElement('button');help.className='helpver';help.textContent='语音帮助 · v2.1';help.onclick=speechHelp;$('.lobby').append(help);
+ setMode(mode)
+};
+function rules(){
+ if(mode==='duel')duelRules();
+ else if(mode==='solo')modal('自由飞花','<p>说出含令字的诗句或完整一联，每次记一题。连续答满五题即可过关，不限时间。</p><p>同一句不能重复。未收录的诗句请换一句。使用提示后，这一题会标为提示作答。</p>');
+ else modal('拾字成诗','<p>看作者和篇名，依次点字，拼出五言或七言诗句。字盘里多了两个字。点上方已选的字可以撤回，点提示会帮你补一个字。</p><p>每局五题，查看答案的题目不计分。</p>');
+ const b=document.createElement('button');b.className='link';b.textContent='语音帮助 · v2.1';b.onclick=speechHelp;dialog.append(b)
+};
+
+function begin(){if(mode==='duel')return beginDuel();start()};
+function start(){
+ cancelVoice();page=0;answers=[];soloHint=null;
+ if(mode==='duel')return duelStart();
+ rows=[];turn=0;active=true;deck=pool(key);
+ if(mode==='solo')return nextTurn();
+ questions=shuffle(deck.filter(p=>[5,7].includes(p.v.length))).slice(0,5);
+ drawPuzzle()
+};
+function drawPuzzle(){
+ picks=[];given=solved=false;
+ let q=questions[page];
+ tiles=shuffle([...q.v,...shuffle([...'天空白云清烟海燕故人明日落雪']).filter(c=>!q.v.includes(c)).slice(0,2)]);
+ one('拾字成诗 · '+(page+1)+' / 5',badge()+'<h3>'+q.source+'</h3><div id="spaces"></div><div id="tiles"></div><div id="tip" class="info" role="status"></div><div class="spread"><button class="link" id="guide">提示一字</button><button id="clear" class="link">重选</button><button class="link" id="reveal">看答案</button></div><button id="check" class="primary">交卷</button>');
+ $('#clear').onclick=()=>{picks=[];showTiles()};
+ $('#reveal').onclick=()=>solve(false);
+ $('#check').onclick=()=>{
+ if(picks.map(j=>tiles[j]).join('')===q.v)solve(true);
+ else $('#tip').textContent='顺序还不对，点上面的字可以撤回。'};
+ $('#guide').onclick=()=>{
+ let i=0;while(i<picks.length&&tiles[picks[i]]===q.v[i])i++;
+ if(i===q.v.length)return solve(true);
+ given=true;picks.length=i;
+ picks.push(tiles.findIndex((t,j)=>t===q.v[i]&&!picks.includes(j)));showTiles();$('#tip').textContent='已补到第 '+(i+1)+' 字'};
+ showTiles()
+}
+function showTiles(){
+ let q=questions[page],a=$('#spaces'),b=$('#tiles');
+ a.replaceChildren();b.replaceChildren();
+ [...q.v].forEach((_,i)=>{let btn=document.createElement('button');btn.disabled=picks[i]==null;btn.textContent=tiles[picks[i]]||'　';btn.onclick=()=>{picks.splice(i,1);showTiles()};a.append(btn)});
+ tiles.forEach((v,j)=>{let btn=document.createElement('button');btn.textContent=v;btn.disabled=picks.includes(j)||picks.length===q.v.length;btn.onclick=()=>{if(!picks.includes(j)&&picks.length<q.v.length){picks.push(j);showTiles()}};b.append(btn)});
+ $('#check').disabled=picks.length!==q.v.length;$('#tip').textContent='按顺序点字，点上方的字可以撤回。'
+}
+function solve(ok){
+ if(solved)return;solved=true;
+ let q=questions[page];answers.push({...q,tag:ok?(given?'提示作答':'独立答对'):'查看答案',ok});
+ one('拾字成诗 · '+(page+1)+' / 5',badge()+'<h2>'+(ok?'答对了':'原句赏读')+'</h2><div class="verse">'+mark(q.pair)+'</div><p class="info">'+q.source+'</p><button id="advance" class="primary">'+(page===4?'查看成绩':'下一题')+'</button>');
+ $('#advance').onclick=()=>{if(++page===5)summary();else drawPuzzle()}
+}
+function entry(p){return '<div class="entry"><div class="verse">'+mark(p.v)+'</div><div class="small">'+p.tag+' · '+p.source+'</div></div>'}
+function summary(){
+ active=false;cancelVoice();
+ one('本局诗笺',badge()+'<h2>答对 '+answers.filter(p=>p.ok).length+' / 5 题</h2><p class="small">独立答对 '+answers.filter(p=>p.tag==='独立答对').length+' 题</p><div class="list">'+answers.slice().reverse().map(entry).join('')+'</div><div class="row"><button class="secondary" onclick="home()">返回首页</button><button class="primary" onclick="start()">再来一局</button></div>')
+}
+function setupInput(){
+ const tools=document.createElement('div');tools.className='voicebuttons';
+ tools.innerHTML='<button id="swap" type="button" class="link">用键盘听写</button><button id="debug" type="button" class="link">语音帮助</button>';
+ $('#micText').setAttribute('role','status');$('#micText').after(tools);$('#swap').onclick=switchVoice;$('#debug').onclick=speechHelp;
+ $('#line').oninput=()=>{statusText('');suggestions();voiceUI()};
+ voiceUI();if(readyForKeyboard())statusText('点输入框，再点手机键盘的麦克风。')
+}
+function nextTurn(){
+ if(mode==='duel'){duelTurn();if(active)setupInput();return}
+ cancelVoice();soloHint=null;
+ if(answers.length===5)return summary();
+ const prev=answers.at(-1);
+ one('自由飞花 · '+(answers.length+1)+' / 5',badge()+'<h2>请吟一句带「'+key+'」的诗</h2><div class="prior" id="last">'+(prev?'上句 · '+mark(prev.v)+'<p class="small">'+prev.source+'</p>':'不限时间，诗句不能重复')+'</div><button class="micro" id="mic" onclick="toggleSpeech()"></button><div id="micText"></div><form onsubmit="judge(event)"><input id="line" aria-label="诗句" autocomplete="off" placeholder="语音结果可在此修改" maxlength="48" enterkeyhint="done"><div class="info" id="msg" role="status"></div><div id="choices"></div><button id="send" class="primary" disabled>确认诗句</button></form><div class="spread"><button id="clue" class="link">提示一句</button><button id="reviewSolo" class="link">已答 '+answers.length+' 句</button></div>');
+ setupInput();
+ $('#reviewSolo').onclick=()=>modal('本局诗笺','<div class="list">'+(answers.map(entry).join('')||'还没有作答')+'</div>');
+ $('#clue').onclick=()=>{
+ if(!soloHint){soloHint=shuffle(deck.filter(p=>!used(p.v)))[0];$('#last').textContent=soloHint.source+' · '+soloHint.v[0]+'□'.repeat(soloHint.v.length-1);$('#clue').textContent='显示整句'}
+ else $('#last').innerHTML=mark(soloHint.v)+'<p class="small">'+soloHint.source+'</p>'
+ }
+};
+function judge(e){
+ e.preventDefault();if(!active||voice||dialog.open)return;
+ if(mode==='duel')return duelJudge(e);
+ let v=clean($('#line').value);
+ if(!v.includes(key))return statusText('还缺少令字「'+key+'」');
+ let p=match(v);if(!p)return statusText('诗库暂未匹配，请改字或换一句。');
+ let full=canonical(v)!==p.v,parts=full?p.pair.split('，').filter(k=>k.includes(key)):[p.v];
+ if(parts.some(used))return statusText('这句已经用过，请换一句。');
+ rows.push({parts});answers.push({...p,v:full?p.pair:p.v,tag:soloHint?'提示作答':'独立答对',ok:true});nextTurn()
+};
+
+let pauseUntil=0, voiceFailures=0;
+function readyForKeyboard(){return !canSpeak()||preferKeys}
+let preferKeys=false;
+try{preferKeys=localStorage.getItem('fh.input')==='keyboard'}catch{}
+function setKeys(flag){
+ preferKeys=flag;
+ try{localStorage.setItem('fh.input',flag?'keyboard':'browser')}catch{}
+ voiceUI()
+}
+function useKeys(){
+ cancelVoice();setKeys(true);
+ const line=$('#line');line.readOnly=false;line.focus();
+ statusText('点手机键盘的麦克风听写，也可以直接打字。')
+}
 function voiceUI(){
-let b=$('#mic'),line=$('#line');if(!b)return;
-let running=!!voice;
-b.classList.toggle('live',running);b.setAttribute('aria-pressed',String(running));
-b.innerHTML=running?stopIcon:micIcon;
-let label=running?(voice.stopping?'正在识别…':'正在听，点击结束'):canSpeak()?(line.value?'重新说话':'点击说话'):'点此使用键盘听写';
-$('#micText').textContent=label;b.setAttribute('aria-label',label);line.readOnly=running;
-$('#send').disabled=running||!clean(line.value);
-if(!canSpeak()&&!line.value)statusText('此处不支持网页语音。请用键盘麦克风或打字。')}
-function closeVoice(session,message,abort=false){
-if(!session||session!==voice)return;
-voice=null;clearTimeout(session.timer);
-if(abort)try{session.rec.abort()}catch{}
-if(!$('#line'))return;
-voiceUI();suggestions(session.alts);statusText(message)}
-function cancelVoice(){if(voice)closeVoice(voice,'语音已停止，可继续修改。',true)}
+ const b=$('#mic'),line=$('#line');if(!b||!line)return;
+ const s=voice,keyboard=readyForKeyboard();
+ const labels={start:'正在启动，请稍候',ready:'可以说了 · 点此结束',sound:'听到声音 · 点此结束',partial:'识别中 · 点此结束',stop:'正在整理文字…'};
+ let label=s?labels[s.phase]:keyboard?'打开键盘听写':line.value?'重新说话':'点击说话';
+ b.classList.toggle('live',!!s&&['ready','sound','partial'].includes(s.phase));
+ b.classList.toggle('waiting',!!s&&['start','stop'].includes(s.phase));
+ b.innerHTML=s?stopIcon:keyboard?keysIcon:micIcon;
+ b.disabled=s?.phase==='stop';b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(!!s));
+ $('#micText').textContent=label;
+ line.readOnly=!!s;
+ $('#send').disabled=!!s||!clean(line.value);
+ const swap=$('#swap');if(swap)swap.textContent=keyboard&&canSpeak()?'切回网页语音':keyboard?'听写设置':'用键盘听写';
+}
+const keysIcon=svg('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/>');
+function switchVoice(){
+ if(!readyForKeyboard())return useKeys();
+ if(!canSpeak())return speechHelp();
+ cancelVoice();$('#line').blur();setKeys(false);voiceFailures=0;
+ statusText('点麦克风，等显示“可以说了”再开口。')
+}
+let lastFailure='';
+function speechHelp(){
+ modal('语音排查','<p>点麦克风后，请等“可以说了”再开口。读完一句后稍停，或点结束。文字出现后再确认。</p><h3>一直没有文字？</h3><p>用 Safari 直接打开游戏网址，检查网站麦克风权限、Siri 和网络。如果蓝牙耳机连着手机，也可以先断开再试。</p><h3>改用手机听写</h3><p>选择“用键盘听写”，在弹出的中文键盘上点麦克风。iPhone 若看不到该按钮，请到“设置 → 通用 → 键盘”开启听写。</p><p class="small">网页语音由浏览器或系统服务处理，可能需要联网。游戏不保存录音。切换输入方式不会清空对局。</p><p class="small">版本 2.1 · '+(canSpeak()?'浏览器提供语音接口':'网页语音接口不可用')+(lastFailure?'<br>最近一次异常　'+esc(lastFailure):'')+'</p>')
+}
+function clock(s,ms,fn){clearTimeout(s.timer);s.timer=setTimeout(()=>{if(s===voice)fn()},ms)}
+function release(s,action){
+ if(!s||s!==voice)return;
+ clearTimeout(s.timer);clearTimeout(s.warm);voice=null;
+ if(s.rec){s.rec.onstart=s.rec.onaudiostart=s.rec.onsoundstart=s.rec.onspeechstart=s.rec.onresult=s.rec.onerror=s.rec.onnomatch=s.rec.onend=s.rec.onspeechend=null;
+ if(action&&!(action==='stop'&&s.stopCalled))try{s.rec[action]()}catch{}}
+ pauseUntil=Date.now()+420;
+ voiceUI();suggestions(s.alts)
+}
+function cancelVoice(){if(voice){release(voice,'abort');statusText('已停止收音，已识别的文字仍可修改。')}}
+const reasons={
+ 'aborted':'浏览器中止了语音，请回到前台后重试。',
+ 'audio-capture':'无法采集声音，请检查麦克风是否被占用。',
+ 'no-speech':'未检测到说话声，请等麦克风就绪后再说。',
+ 'not-allowed':'未获得使用许可，请检查网站麦克风权限。',
+ 'service-not-allowed':'语音服务不可用，请检查 Siri 和浏览器设置。',
+ 'network':'语音服务连接失败，请检查网络或改用键盘听写。',
+ 'language-not-supported':'该服务暂不支持普通话，请用键盘听写。',
+ 'nomatch':'听到了声音，但没有识别出文字。',
+ 'empty':'识别已结束，没有返回文字。',
+ 'startup-timeout':'语音服务没有及时启动，请检查权限或改用键盘听写。',
+ 'result-timeout':'语音服务没有及时返回文字，请改用键盘听写。',
+ 'InvalidStateError':'上次识别尚未结束，请稍后再点。',
+ 'NotAllowedError':'浏览器未允许语音输入，请检查麦克风权限。',
+ 'SecurityError':'当前页面无法使用麦克风，请用 Safari 打开 HTTPS 网址。'
+};
+function voiceFail(s,code){
+ if(s!==voice)return;
+ let state=({start:'启动',ready:'等待说话',sound:'检测声音',partial:'转写',stop:'结束收音'})[s.phase],partial=s.got;
+ lastFailure=String(code)+' · '+state+' · '+Math.round((Date.now()-s.began)/100)/10+' 秒'+(s.audio?' · 已开始采集':'')+(s.sound?' · 检测到声音':'');
+ release(s,'abort');
+ voiceFailures=partial?0:voiceFailures+1;
+ let text=(partial?'已保留部分文字，请核对。':reasons[code]||'语音服务返回异常，请重试。')+'（'+code+'）';
+ if(!partial&&s.old)text+=' 上次文字已保留。';
+ if(!partial&&(voiceFailures>=2||['not-allowed','service-not-allowed','language-not-supported','NotAllowedError','SecurityError'].includes(code))){
+ preferKeys=true;voiceUI();text+=' 已切换到键盘听写，可手动切回。'}
+ statusText(text)
+}
+function finishSpeech(s){
+ if(s!==voice)return;
+ if(!s.got)return voiceFail(s,s.sound?'nomatch':'empty');
+ voiceFailures=0;release(s,null);statusText('请核对文字后确认。')
+}
+function stopSpeech(s){
+ if(s!==voice||s.phase==='stop')return;
+ if(s.phase==='start'){cancelVoice();return}
+ s.phase='stop';voiceUI();statusText('正在等待识别结果…');
+ clock(s,7000,()=>{if(s.got){release(s,'abort');statusText('已保留识别文字，请核对。')}else voiceFail(s,'result-timeout')});
+ try{s.stopCalled=true;s.rec.stop()}catch(e){if(s.got)finishSpeech(s);else voiceFail(s,e.name||'stop-error')}
+}
 function toggleSpeech(){
-if(voice){
-let s=voice;if(s.stopping)return;s.stopping=true;voiceUI();clearTimeout(s.timer);
-s.timer=setTimeout(()=>closeVoice(s,'请核对文字，或重新说话。',true),4000);
-try{s.rec.stop()}catch{cancelVoice()}return}
-let line=$('#line');
-if(!canSpeak()){line.focus();statusText('请点手机键盘的麦克风，或直接打字。');return}
-line.blur();let s={timer:0,alts:[],got:false};
-try{
-let rec=s.rec=new (speechAPI())();voice=s;
-rec.lang='zh-CN';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;
-rec.onstart=()=>{if(s===voice)statusText('请用普通话吟诗')};
-rec.onresult=e=>{
-if(s!==voice)return;
-let parts=Array.from(e.results);let result=parts.map(a=>a[0]?.transcript||'').join('').trim();
-if(!result)return;
-s.got=true;line.value=result.slice(0,48);
-s.alts=parts.length===1?Array.from(parts[0]).map(a=>a.transcript||''):[];
-if(parts.every(a=>a.isFinal)){closeVoice(s,'请核对识别结果，再确认诗句。',true)}};
-rec.onerror=e=>{
-let msg={'not-allowed':'未获麦克风权限，请在浏览器设置中允许，或用键盘听写。','service-not-allowed':'语音服务不可用，请用键盘听写。','no-speech':'没有听清，请再说一次。','audio-capture':'未找到可用麦克风，请用键盘听写。','network':'语音服务连接失败，请重试或用键盘听写。','language-not-supported':'当前服务不支持普通话，请用键盘听写。'};
-closeVoice(s,msg[e.error]||'语音已中断，可重试或使用键盘。',true)};
-rec.onend=()=>closeVoice(s,s.got?'请核对识别结果，再确认诗句。':'没有听清，请再说一次。');
-$('#choices').replaceChildren();voiceUI();statusText('请在浏览器提示时允许使用麦克风。');
-s.timer=setTimeout(()=>closeVoice(s,'语音已停止，可改字或再说一次。',true),22000);rec.start()
-}catch{if(voice===s)closeVoice(s,'语音启动失败，可用键盘听写。',true);else statusText('此浏览器无法启动语音，请使用键盘听写。')}}
+ if(!active||dialog.open||!$('#line'))return;
+ if(voice)return stopSpeech(voice);
+ if(readyForKeyboard())return useKeys();
+ if(Date.now()<pauseUntil)return statusText('刚结束上一次识别，请稍等片刻再点。');
+ let line=$('#line');line.blur();
+ const s=voice={phase:'start',began:Date.now(),got:false,alts:[],old:line.value,rec:null};
+ try{
+ let r=s.rec=new (speechAPI())();
+ r.lang='zh-CN';r.continuous=false;r.interimResults=true;r.maxAlternatives=3;
+ const ready=()=>{
+ if(voice!==s||s.phase!=='start')return;
+ s.phase='ready';voiceUI();statusText('请用普通话吟诗，读完后稍停。');
+ clock(s,18000,()=>stopSpeech(s))
+ };
+ r.onstart=()=>{if(voice===s&&s.phase==='start')s.warm=setTimeout(ready,550)};
+ r.onaudiostart=()=>{s.audio=true;ready()};
+ r.onsoundstart=r.onspeechstart=()=>{if(voice!==s)return;ready();s.sound=true;if(s.phase==='ready'){s.phase='sound';voiceUI()}};
+ r.onresult=e=>{
+ if(s!==voice)return;
+ const results=Array.from(e.results||[]);
+ const str=results.map(a=>a[0]?.transcript||'').join('').trim();
+ if(!str)return;
+ s.got=true;line.value=str.slice(0,48);
+ s.alts=results.length===1?Array.from(results[0]).map(a=>a.transcript||''):[];
+ if(results.every(a=>a.isFinal)){
+ voiceFailures=0;release(s,'stop');statusText('已识别，请核对后确认。');return}
+ if(s.phase!=='stop'){s.phase='partial';voiceUI();statusText('已显示临时文字，说完可点结束。');clock(s,10000,()=>stopSpeech(s))}
+ };
+ r.onnomatch=()=>{if(voice===s){if(s.got)finishSpeech(s);else voiceFail(s,'nomatch')}};
+ r.onerror=e=>{if(voice!==s)return;if(s.got&&s.phase==='stop')finishSpeech(s);else voiceFail(s,e.error||'unknown')};
+ r.onend=()=>{if(voice!==s)return;clock(s,350,()=>finishSpeech(s))};
+ $('#choices').replaceChildren();voiceUI();statusText('首次使用请允许麦克风，等提示后再说。');
+ clock(s,14000,()=>voiceFail(s,'startup-timeout'));r.start()
+ }catch(e){voiceFail(s,e.name||'start-error')}
+}
 addEventListener('pagehide',cancelVoice);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelVoice()});
 home();
 </script></body></html>
