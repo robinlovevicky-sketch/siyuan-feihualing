@@ -16,7 +16,7 @@
 dialog .people button:not(.cell),dialog .levels button:not(.cell){margin:0;min-width:0;padding:10px 0;font-size:16px}
 dialog .levels button:not(.cell){flex-direction:column;min-height:66px}
 .levels i{font:10px Georgia;letter-spacing:1px}
-dialog button[aria-pressed=true]:not(.cell){color:#35210d;background:linear-gradient(#fff0bd,#ecb959);box-shadow:inset 0 0 0 3px #f7d789,inset 0 0 0 4px #ac7433;text-shadow:none}
+dialog button[aria-pressed=true]:not(.cell){color:#35210d;background:linear-gradient(#fff0bd,#ecb959);box-shadow:0 3px 8px #0003;text-shadow:none}
 dialog button:not(.cell){max-width:100%}
 dialog table{border-collapse:collapse;width:100%;margin-bottom:10px}
 td,th{padding:9px 5px;border-bottom:1px solid #e4c07542}

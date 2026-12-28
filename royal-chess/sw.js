@@ -1,5 +1,5 @@
 const prefix='royal-chess-'+self.registration.scope+'-'
-const name=prefix+'1.4.0'
+const name=prefix+'1.4.1'
 const assets=['./','index.html','court.css','cinzel.woff2','song.woff','match.js','opponent.js','match.css','match.woff','engine.js','art.js','logo.webp','icon180.png','icon192.png','icon512.png','manifest.webmanifest']
 self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(assets.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

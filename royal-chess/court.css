@@ -11,12 +11,13 @@
 html{-webkit-text-size-adjust:100%;background:#030621}
 body{min-height:var(--height);background:radial-gradient(ellipse at 50% 45%,#1d3763 0%,#091637 56%,#030720 95%);font-family:var(--serif);font-weight:700;color:#fff3d4}
 #home{min-height:var(--room);padding:16px 0}
-#home img{border-radius:8%;mask-image:radial-gradient(ellipse 66% 69%,black 68%,transparent 99%)}
+body:has(#home:not([hidden])){background:#01032b}
+#home img{background:#01032b;mask-image:none;mix-blend-mode:lighten}
 .duel,dialog h2,dialog h1{font-family:var(--serif);font-weight:700}
 .duel{font-size:23px}
 footer{font:500 12px Georgia,'Songti SC',serif;letter-spacing:1px;color:#99aac5}
-button:not(.cell){display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:46px;font:700 17px/1.2 var(--serif);letter-spacing:1px;border-radius:9px;color:#ffe7b1;background:linear-gradient(180deg,#21385f,#0b1838);border:1px solid #b58648;box-shadow:inset 0 0 0 3px #0e1e3c,inset 0 0 0 4px #dcb36642,0 4px 10px #0003;text-shadow:0 2px 3px #0005}
-button.gold:not(.cell){background:linear-gradient(#fff0b7,#e2ad4e);color:#281c13;text-shadow:none;box-shadow:inset 0 0 0 3px #efc979,inset 0 0 0 4px #80521e}
+button:not(.cell){display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:46px;font:700 17px/1.2 var(--serif);letter-spacing:1px;border-radius:9px;color:#ffe7b1;background:linear-gradient(180deg,#293f6a,#172949);border:0;box-shadow:0 4px 10px #0003;text-shadow:0 2px 3px #0005}
+button.gold:not(.cell){background:linear-gradient(#fff0b7,#e2ad4e);color:#281c13;text-shadow:none;box-shadow:0 4px 12px #0004}
 button:not(.cell):active{transform:translateY(1px)}
 button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 button:disabled{opacity:.52}
@@ -40,7 +41,7 @@ header button:last-child{justify-self:end}
 #status:after{transform:rotate(180deg)}
 #top{grid-area:top;margin-bottom:var(--gap)}
 #bottom{grid-area:bottom;margin-top:var(--gap)}
-.player{display:flex;align-items:center;gap:clamp(7px,2.1vw,15px);padding:6px clamp(10px,3vw,20px);min-height:clamp(48px,6.6dvh,70px);border:1px solid #65729799;border-radius:9px;background:linear-gradient(100deg,#1d3056,#0b1936);box-shadow:inset 0 1px #ffffff10,0 3px 8px #0002}
+.player{display:flex;align-items:center;gap:clamp(7px,2.1vw,15px);padding:6px clamp(10px,3vw,20px);min-height:clamp(48px,6.6dvh,70px);border:0;border-radius:9px;background:linear-gradient(100deg,#1d3056,#0b1936);box-shadow:0 3px 8px #0002}
 .player strong{font-size:clamp(19px,4.7vw,26px);letter-spacing:.06em}
 .player small,.player span,.player em{font-size:clamp(13px,3.3vw,17px);font-style:normal;color:#c2d1e8;letter-spacing:0}
 .player span{margin-left:auto}
@@ -48,9 +49,9 @@ header button:last-child{justify-self:end}
 .player em:empty{display:none}
 .dot{width:19px;height:19px;border-radius:50%;background:radial-gradient(at 35% 20%,white,#f3dbb2 65%,#ad854b);border:1px solid #f8dfad;box-shadow:0 2px 4px #0008}
 .black{background:radial-gradient(at 35% 20%,#48516b,#050918 64%);border-color:#b8c6df}
-.active{border-color:#dbaf63;background:linear-gradient(95deg,#4c402e 0%,#192e50 48%,#112445);box-shadow:inset 0 0 0 3px #ffd8900e,0 3px 8px #0002}
+.active{background:linear-gradient(95deg,#4c402e 0%,#192e50 48%,#112445);box-shadow:0 3px 8px #0002}
 .active strong{color:#ffdc97}
-#board{grid-area:board;grid-template-columns:repeat(10,minmax(0,1fr));border:0;background:#121b2f;outline:1px solid #ffe6ad;box-shadow:0 0 0 3px #805328,0 0 0 5px #edc77d,0 0 0 7px #141325,0 14px 34px #0006}
+#board{grid-area:board;grid-template-columns:repeat(10,minmax(0,1fr));border:0;background:#121b2f;outline:2px solid #edc77d;box-shadow:0 14px 34px #0006}
 .cell{width:100%;min-width:0;min-height:0;overflow:hidden}
 .cell svg{position:absolute;inset:3.5%}
 nav{grid-area:tools;align-self:start;margin-top:clamp(11px,2.3dvh,26px);display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,1.65vw,14px)}
@@ -58,7 +59,7 @@ nav button:not(.cell){padding:8px 0;font-size:clamp(15px,3.9vw,19px);min-height:
 #last, #game footer{grid-area:tools;align-self:end;margin:0}
 #last{font-size:clamp(13px,3.4vw,17px);color:#d5ddf0;margin-bottom:clamp(25px,4.6dvh,54px);line-height:1.35}
 #game footer{padding-bottom:clamp(5px,1.35dvh,16px)}
-dialog{padding:24px 18px;border:1px solid #edc77d;box-shadow:inset 0 0 0 4px #0a1836,inset 0 0 0 5px #aa884a80,0 22px 65px #0009;border-radius:14px}
+dialog{padding:24px 18px;border:0;box-shadow:0 22px 65px #0009;border-radius:14px}
 dialog button:not(.gold):not(.outline){margin:12px 4px 2px;min-width:96px}
 dialog article{font:16px/1.75 'Songti SC','Noto Serif CJK SC',serif;color:#f5ebd6;padding:0 6px}
 dialog article .row{border-bottom:1px solid #d5b46d3b;padding:9px 0}
